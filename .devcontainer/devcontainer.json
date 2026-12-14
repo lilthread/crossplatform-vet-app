@@ -1,0 +1,14 @@
+{
+  "name": "crossplatform-vet-app",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "ubuntu",
+  "containerEnv": {
+    "VCPKG_DEFAULT_BINARY_CACHE": "/home/ubuntu/.cache/vcpkg",
+    "VCPKG_DISABLE_METRICS": "1"
+  },
+  "mounts": [
+    "source=vet-vcpkg-cache,target=/home/ubuntu/.cache/vcpkg,type=volume",
+    "source=vet-build,target=${containerWorkspaceFolder}/build,type=volume"
+  ],
+  "postCreateCommand": "git submodule update --init --recursive && ./vcpkg/bootstrap-vcpkg.sh -disableMetrics"
+}

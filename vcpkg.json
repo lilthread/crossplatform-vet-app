@@ -1,0 +1,15 @@
+{
+  "name": "crossplatform-vet-app",
+  "version-string": "2026-12-7",
+  "port-version": 1,
+  "description": "veterinary CRUD app for various platforms and configurations.",
+  "homepage": "https://github.com/lilthread/crossplatform-vet-app",
+  "dependencies": [
+    "sdl3",
+    {
+      "name": "imgui",
+      "features": ["sdl3-binding"]
+    },
+    "sqlite3"
+  ]
+}
