@@ -5,11 +5,14 @@
   "description": "veterinary CRUD app for various platforms and configurations.",
   "homepage": "https://github.com/lilthread/crossplatform-vet-app",
   "dependencies": [
-    "sdl3",
     {
       "name": "imgui",
-      "features": ["sdl3-binding"]
+      "features": [
+        "sdl3-binding"
+      ]
     },
-    "sqlite3"
+    "sdl3",
+    "sqlite3",
+    "gtest"
   ]
 }
