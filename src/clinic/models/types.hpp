@@ -5,13 +5,18 @@
 
 namespace Vet::inline v1
 {
-  template <class Tag>
+  template <class>
   struct Id final
   {
     constexpr Id() = default;
 
     constexpr explicit Id(std::int64_t v) : value(v)
     {
+    }
+
+    explicit operator bool() const
+    {
+      return value > 0;
     }
 
     friend constexpr auto operator<=>(Id, Id) = default;
@@ -39,10 +44,6 @@ namespace Vet::inline v1
     Female
   };
 
-  using PersonName = std::string;
-  using PetName = std::string;
-  using Species = std::string;
-  using Diagnosis = std::string;
   using Date = std::string;
   using DateTime = std::string;
 }

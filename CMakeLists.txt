@@ -9,6 +9,7 @@ project(vet-app)
 
 include(CTest)
 
+add_subdirectory(src)
 add_subdirectory(app)
 
 

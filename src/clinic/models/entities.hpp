@@ -4,13 +4,12 @@
 #include <string>
 #include "types.hpp"
 
-
 namespace Vet::inline v1
 {
   struct Owner final
   {
     OwnerId id{};
-    PersonName full_name{};
+    std::string full_name{};
     std::string phone{};
     std::string email{};
     std::string address{};
@@ -20,10 +19,10 @@ namespace Vet::inline v1
   {
     PatientId id{};
     OwnerId owner_id{};
-    PetName name{};
-    Species species{};
+    std::string name{};
+    std::string species{};
     std::string breed{};
-    Sex sex{};
+    Sex sex{Sex::Unknown};
     Date birth_date;
     std::string notes{};
   };

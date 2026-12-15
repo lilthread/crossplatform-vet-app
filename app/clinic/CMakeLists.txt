@@ -1,29 +1,8 @@
 # Dependencies
 find_package(SDL3 REQUIRED)
 find_package(imgui REQUIRED)
-find_package(unofficial-sqlite3 REQUIRED)
 
-add_library(clin_vet_core STATIC)
-
-target_sources(clin_vet_core
-    PRIVATE
-        database/database.cpp
-    PUBLIC
-        FILE_SET HEADERS
-        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
-        FILES
-            models/entities.hpp
-            database/database.hpp
-)
-
-target_link_libraries(clin_vet_core
-    PRIVATE
-        unofficial::sqlite3::sqlite3
-)
-
-target_compile_features(clin_vet_core PUBLIC)
 # app
-
 if(ANDROID)
     add_library(${PROJECT_NAME} SHARED)
 else()
@@ -39,7 +18,7 @@ target_link_libraries(${PROJECT_NAME}
     PRIVATE
         SDL3::SDL3
         imgui::imgui
-        clin_vet_core
+        clin_vet_database
 )
 
 # Emscripten / Web

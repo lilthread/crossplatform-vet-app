@@ -3,7 +3,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <database/database.hpp>
+#include <clinic/database/database.hpp>
 
 class DatabaseTest : public ::testing::Test
 {

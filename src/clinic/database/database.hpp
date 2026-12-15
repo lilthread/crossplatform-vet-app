@@ -2,7 +2,7 @@
 #include <sqlite3.h>
 #include <cstdint>
 #include <filesystem>
-#include <models/entities.hpp>
+#include <clinic/models/entities.hpp>
 #include <optional>
 #include <vector>
 

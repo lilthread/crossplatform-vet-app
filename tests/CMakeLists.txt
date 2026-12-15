@@ -6,12 +6,14 @@ if(BUILD_TESTING)
     add_executable(clin_vet_tests
       gtestmain.cpp
       database_test.cpp
+      service_test.cpp
     )
 
     target_link_libraries(clin_vet_tests
         PRIVATE
             GTest::gtest_main
-            clin_vet_core
+            clin_vet_database
+            clin_vet_services
     )
 
     include(GoogleTest)
