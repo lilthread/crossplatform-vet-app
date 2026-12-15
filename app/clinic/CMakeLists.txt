@@ -12,6 +12,7 @@ target_sources(clin_vet_core
         FILE_SET HEADERS
         BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
         FILES
+            models/entities.hpp
             database/database.hpp
 )
 
