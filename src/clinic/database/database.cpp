@@ -221,7 +221,7 @@ namespace Vet::inline v1
     return RecordId{::sqlite3_last_insert_rowid(m_db)};
   }
 
-  auto Database::getOwner(OwnerId id) const noexcept -> std::optional<Owner>
+  auto Database::getOwner(OwnerId id) const -> std::optional<Owner>
   {
     auto s = Stmt{m_db, sql::get_owner};
     s.bindId(1, id);
@@ -230,7 +230,7 @@ namespace Vet::inline v1
     return readOwner(s);
   }
 
-  auto Database::getPatient(PatientId id) const noexcept -> std::optional<Patient>
+  auto Database::getPatient(PatientId id) const -> std::optional<Patient>
   {
     auto s = Stmt{m_db, sql::get_patient};
     s.bindId(1, id);

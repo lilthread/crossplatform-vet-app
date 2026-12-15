@@ -28,8 +28,8 @@ namespace Vet::inline v1
     auto insertAppointment(Appointment const&) -> AppointmentId;
     auto insertMedicalRecord(MedicalRecord const&) -> RecordId;
 
-    auto getOwner(OwnerId) const noexcept -> std::optional<Owner>;
-    auto getPatient(PatientId) const noexcept -> std::optional<Patient>;
+    auto getOwner(OwnerId) const -> std::optional<Owner>;
+    auto getPatient(PatientId) const -> std::optional<Patient>;
 
     auto listOwners(std::string const&) const -> std::vector<Owner>;
     auto listPatients(std::string const&) const -> std::vector<Patient>;
