@@ -289,7 +289,7 @@ namespace Vet::inline v1
     return out;
   }
 
-  auto Database::listMedicalRecords(RecordId patient_id) const -> std::vector<MedicalRecord>
+  auto Database::listMedicalRecords(PatientId patient_id) const -> std::vector<MedicalRecord>
   {
     auto s = Stmt{m_db, sql::list_records};
     s.bindId(1, patient_id);

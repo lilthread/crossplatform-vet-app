@@ -29,7 +29,7 @@ namespace Vet::inline v1
 
   struct Appointment final
   {
-    std::optional<AppointmentId> id{};
+    AppointmentId id{};
     PatientId patient_id{};
     DateTime starts_at{};
     std::string reason{};

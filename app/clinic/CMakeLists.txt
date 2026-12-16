@@ -16,9 +16,11 @@ target_sources(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
+        clin_vet_database
+        clin_vet_services
         SDL3::SDL3
         imgui::imgui
-        clin_vet_database
+        clin_vet_ui
 )
 
 # Emscripten / Web

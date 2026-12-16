@@ -44,6 +44,39 @@ namespace Vet::inline v1
     Female
   };
 
+
+inline auto ToString(Sex s) -> std::string
+{
+    switch (s)
+    {
+        case Sex::Unknown: return "Unknown";
+        case Sex::Male:    return "Male";
+        case Sex::Female:  return "Female";
+    }
+
+    return "Unknown";
+}
+
+  inline auto ToString(AppointmentStatus s) -> std::string
+  {
+    switch (s)
+    {
+      case AppointmentStatus::Scheduled:
+        return "Scheduled";
+      case AppointmentStatus::Confirmed:
+        return "Confirmed";
+      case AppointmentStatus::Completed:
+        return "Completed";
+      case AppointmentStatus::Cancelled:
+        return "Cancelled";
+
+      case AppointmentStatus::NoShow:
+
+        return "No Show";
+    }
+  return "Unknown";
+  }
+
   using Date = std::string;
   using DateTime = std::string;
 }

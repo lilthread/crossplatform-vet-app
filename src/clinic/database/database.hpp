@@ -34,7 +34,7 @@ namespace Vet::inline v1
     auto listOwners(std::string const&) const -> std::vector<Owner>;
     auto listPatients(std::string const&) const -> std::vector<Patient>;
     auto listAppointments(std::string const&, std::string const&) const -> std::vector<Appointment>;
-    auto listMedicalRecords(RecordId) const -> std::vector<MedicalRecord>;
+    auto listMedicalRecords(PatientId) const -> std::vector<MedicalRecord>;
 
     auto updateOwner(Owner const&) -> bool;
     auto updatePatient(Patient const&) -> bool;

@@ -11,7 +11,7 @@ namespace Vet::inline v1
     template <class T>
     using Result = std::expected<T, std::string>;
 
-    explicit ClinicService(Database& db) : m_db{db}
+    explicit ClinicService(Database& db) noexcept : m_db{db}
     {
     }
 
