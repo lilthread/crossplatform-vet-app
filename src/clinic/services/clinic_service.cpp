@@ -9,58 +9,6 @@
 
 namespace Vet::inline v1
 {
-  namespace
-  {
-/*    auto validDateTime(std::string_view value) -> bool
-    {
-      if (value.size() != 16)
-        return false;
-
-      for (std::size_t i = 0; i < value.size(); ++i)
-      {
-        if (i == 4 || i == 7)
-        {
-          if (value[i] != '-')
-            return false;
-        }
-        else if (i == 10)
-        {
-          if (value[i] != ' ')
-            return false;
-        }
-        else if (i == 13)
-        {
-          if (value[i] != ':')
-            return false;
-        }
-        else if (!std::isdigit(static_cast<unsigned char>(value[i])))
-        {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    auto validDate(std::string_view value) -> bool
-    {
-      if (value.size() != 10)
-        return false;
-
-      return value[4] == '-' && value[7] == '-'
-             && std::all_of(value.begin(),
-                            value.end(),
-                            [index = std::size_t{0}](char c) mutable
-                            {
-                              const auto i = index++;
-
-                              if (i == 4 || i == 7)
-                                return c == '-';
-
-                              return (bool)std::isdigit(static_cast<unsigned char>(c));
-                            });
-    }*/
-  }  // namespace
-
   auto ClinicService::saveOwner(Owner const& o) noexcept -> Result<OwnerId>
   {
     if (o.full_name.empty())
@@ -92,9 +40,6 @@ namespace Vet::inline v1
     if (!m_db.getOwner(p.owner_id))
       return std::unexpected("Selected owner does not exist.");
 
-    /*if (!p.birth_date.empty() && !validDate(p.birth_date))
-      return std::unexpected("Birth date must use YYYY-MM-DD.");
-*/
     try
     {
       if (!p.id)
@@ -118,9 +63,6 @@ namespace Vet::inline v1
     if (a.reason.empty())
       return std::unexpected("Appointment reason is required.");
 
-    /*if (!validDateTime(a.starts_at))
-      return std::unexpected("Invalid appointment date/time.");
-*/
     try
     {
       return m_db.insertAppointment(a);
@@ -138,10 +80,7 @@ namespace Vet::inline v1
 
     if (r.diagnosis.empty())
       return std::unexpected("Diagnosis is required.");
-/*
-    if (!validDateTime(r.recorded_at))
-      return std::unexpected("Invalid recorded date/time.");
-*/
+
     try
     {
       return m_db.insertMedicalRecord(r);
