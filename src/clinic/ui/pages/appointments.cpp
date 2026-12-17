@@ -1,11 +1,17 @@
+#include <imgui.h>
+#include <clinic/models/types.hpp>
+#include <stdexcept>
 #include "../components/components.hpp"
 #include "pages.hpp"
 
-#include <imgui.h>
-#include <stdexcept>
-
 namespace Vet::inline v1::UI
 {
+  constexpr std::array kStatuses{AppointmentStatus::Scheduled,
+                                 AppointmentStatus::Confirmed,
+                                 AppointmentStatus::Completed,
+                                 AppointmentStatus::Cancelled,
+                                 AppointmentStatus::NoShow};
+
   auto appointments(Context& ctx) -> void
   {
     heading("Appointments", "Schedule and update clinic visits.");
@@ -13,14 +19,12 @@ namespace Vet::inline v1::UI
     if (::ImGui::Button("+ New appointment"))
       ::ImGui::OpenPopup("New appointment");
 
-    if (::ImGui::BeginTable("appointments", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
+    if (::ImGui::BeginTable("appointments", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
     {
       ::ImGui::TableSetupColumn("WHEN");
       ::ImGui::TableSetupColumn("PATIENT");
       ::ImGui::TableSetupColumn("REASON");
       ::ImGui::TableSetupColumn("STATUS");
-      ::ImGui::TableSetupColumn("COMPLETE");
-
       ::ImGui::TableHeadersRow();
 
       for (auto const& a : ctx.appointments)
@@ -28,11 +32,13 @@ namespace Vet::inline v1::UI
         auto p = std::ranges::find_if(ctx.patients, [id = a.patient_id](auto const& p) { return p.id == id; });
 
         ::ImGui::TableNextRow();
+        ::ImGui::PushID(static_cast<int>(a.id.value));
 
         ::ImGui::TableNextColumn();
 
-        auto recorded = std::format("{:%Y-%m-%d %H:%M:%S}", a.starts_at);
-        ::ImGui::TextUnformatted(recorded.c_str());
+        auto const when = std::format("{:%Y-%m-%d %H:%M}", a.starts_at);
+
+        ::ImGui::TextUnformatted(when.c_str());
 
         ::ImGui::TableNextColumn();
         ::ImGui::TextUnformatted(p != ctx.patients.end() ? p->name.c_str() : "—");
@@ -41,27 +47,33 @@ namespace Vet::inline v1::UI
         ::ImGui::TextUnformatted(a.reason.c_str());
 
         ::ImGui::TableNextColumn();
-        const auto status = ToString(a.status);
-        ::ImGui::TextUnformatted(status);
-
-        ::ImGui::TableNextColumn();
-
-        ::ImGui::PushID(static_cast<int>(a.id.value));
-
-        if (a.status != AppointmentStatus::Completed && ::ImGui::SmallButton("Complete"))
+        ::ImGui::SetNextItemWidth(-FLT_MIN);
+        if (::ImGui::BeginCombo("##status", ToString(a.status)))
         {
-          try
+          for (auto const s : kStatuses)
           {
-            if (ctx.db.updateAppointmentStatus(a.id, AppointmentStatus::Completed))
-              ctx.data_dirty = true;
+            bool const selected = s == a.status;
+            if (::ImGui::Selectable(ToString(s), selected) && !selected)
+            {
+              try
+              {
+                if (ctx.db.updateAppointmentStatus(a.id, s))
+                  ctx.data_dirty = true;
+              }
+              catch (std::runtime_error const& e)
+              {
+                ctx.logError(e.what());
+              }
+            }
+            if (selected)
+              ::ImGui::SetItemDefaultFocus();
           }
-          catch (std::runtime_error const& e)
-          {
-            ctx.logError(e.what());
-          }
+          ::ImGui::EndCombo();
         }
+
         ::ImGui::PopID();
       }
+
       ::ImGui::EndTable();
     }
   }

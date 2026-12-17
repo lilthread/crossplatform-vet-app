@@ -1,8 +1,9 @@
 #pragma once
+#include <chrono>
 #include <cstdint>
 #include <expected>
+#include <utility>
 #include <string>
-#include <chrono>
 
 namespace Vet::inline v1
 {
@@ -38,46 +39,35 @@ namespace Vet::inline v1
     NoShow
   };
 
-  enum class Sex : std::uint8_t
-  {
-    Unknown,
-    Male,
-    Female
-  };
-
-  inline constexpr auto ToString(Sex s) noexcept -> char const*
-  {
-    switch (s)
-    {
-      case Sex::Unknown:
-        return "Unknown";
-      case Sex::Male:
-        return "Male";
-      case Sex::Female:
-        return "Female";
-    }
-
-    return "Unknown";
-  }
-
-  inline constexpr auto ToString(AppointmentStatus s) noexcept -> char const*
+  inline constexpr auto ToString(AppointmentStatus s) -> const char*
   {
     switch (s)
     {
       case AppointmentStatus::Scheduled:
-        return "Scheduled";
+        return "scheduled";
       case AppointmentStatus::Confirmed:
-        return "Confirmed";
+        return "confirmed";
       case AppointmentStatus::Completed:
-        return "Completed";
+        return "completed";
       case AppointmentStatus::Cancelled:
-        return "Cancelled";
+        return "cancelled";
       case AppointmentStatus::NoShow:
-        return "No Show";
+        return "no_show";
     }
-    return "Unknown";
+    std::unreachable();
   }
 
+  inline auto FromDbString(std::string_view s) -> AppointmentStatus
+  {
+    if (s == "confirmed") return AppointmentStatus::Confirmed;
+    if (s == "completed") return AppointmentStatus::Completed;
+    if (s == "cancelled") return AppointmentStatus::Cancelled;
+    if (s == "no_show")   return AppointmentStatus::NoShow;
+    if (s == "scheduled") return AppointmentStatus::Scheduled;
+    throw std::runtime_error("Unknown appointment status");
+  }
+
+  using Sex = std::string;
   using Date = std::chrono::year_month_day;
   using DateTime = std::chrono::sys_seconds;
 }

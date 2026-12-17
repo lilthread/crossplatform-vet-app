@@ -50,8 +50,7 @@ namespace Vet::inline v1::UI
         ::ImGui::TextUnformatted(owner != ctx.owners.end() ? owner->full_name.c_str() : "—");
 
         ::ImGui::TableNextColumn();
-        const auto sex = ToString(p.sex);
-        ::ImGui::TextUnformatted(sex);
+        ::ImGui::TextUnformatted(p.sex.c_str());
 
         ::ImGui::TableNextColumn();
 

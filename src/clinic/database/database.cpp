@@ -44,13 +44,6 @@ namespace Vet::inline v1
         ::sqlite3_bind_int64(m_stmt, index, id.value);
       }
 
-      template <class E>
-        requires std::is_enum_v<E>
-      auto bindEnum(int index, E value) noexcept -> void
-      {
-        ::sqlite3_bind_int(m_stmt, index, static_cast<int>(std::to_underlying(value)));
-      }
-
       auto bindNull(int index) noexcept -> void
       {
         ::sqlite3_bind_null(m_stmt, index);
@@ -118,13 +111,6 @@ namespace Vet::inline v1
         return ::sqlite3_column_int64(m_stmt, index);
       }
 
-      template <class E>
-        requires std::is_enum_v<E>
-      auto colEnum(int index) noexcept -> E
-      {
-        return static_cast<E>(::sqlite3_column_int(m_stmt, index));
-      }
-
       auto colDate(int index) noexcept -> std::chrono::year_month_day
       {
         auto value = colText(index);
@@ -179,7 +165,7 @@ namespace Vet::inline v1
                      .name = s.colText(2),
                      .species = s.colText(3),
                      .breed = s.colText(4),
-                     .sex = s.colEnum<Sex>(5),
+                     .sex = s.colText(5),
                      .birth_date = s.colDate(6),
                      .notes = s.colText(7)};
     }
@@ -190,7 +176,7 @@ namespace Vet::inline v1
                          .patient_id = PatientId{s.colInt64(1)},
                          .starts_at = s.colDateTime(2),
                          .reason = s.colText(3),
-                         .status = s.colEnum<AppointmentStatus>(4)};
+                         .status = FromDbString(s.colText(4))};
     }
 
     static auto readMedicalRecord(Stmt& s) noexcept -> MedicalRecord
@@ -260,7 +246,7 @@ namespace Vet::inline v1
     s.bindText(2, patient.name);
     s.bindText(3, patient.species);
     s.bindText(4, patient.breed);
-    s.bindEnum(5, patient.sex);
+    s.bindText(5, patient.sex);
     s.bindDate(6, patient.birth_date);
     s.bindText(7, patient.notes);
     s.done();
@@ -273,7 +259,7 @@ namespace Vet::inline v1
     s.bindId(1, appointment.patient_id);
     s.bindDateTime(2, appointment.starts_at);
     s.bindText(3, appointment.reason);
-    s.bindEnum(4, appointment.status);
+    s.bindText(4, ToString(appointment.status));
     s.done();
     return AppointmentId{::sqlite3_last_insert_rowid(m_db)};
   }
@@ -403,7 +389,7 @@ namespace Vet::inline v1
     s.bindText(2, p.name);
     s.bindText(3, p.species);
     s.bindText(4, p.breed);
-    s.bindEnum(5, p.sex);
+    s.bindText(5, p.sex);
     s.bindDate(6, p.birth_date);
     s.bindText(7, p.notes);
     s.bindId(8, p.id);
@@ -414,7 +400,7 @@ namespace Vet::inline v1
   auto Database::updateAppointmentStatus(AppointmentId id, AppointmentStatus status) -> bool
   {
     auto s = Stmt{m_db, sql::update_appointment};
-    s.bindEnum(1, status);
+    s.bindText(1, ToString( status));
     s.bindId(2, id);
     s.done();
     return changesOk();

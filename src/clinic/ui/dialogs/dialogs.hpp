@@ -22,13 +22,11 @@ namespace Vet::inline v1::UI
     char m_address[200]{};
 
     char m_reason[256]{};
-
+    char const* m_sex{};
     DateTime m_recorded_at{};
     char m_diagnosis[512]{};
     char m_treatment[512]{};
     char m_record_notes[512]{};
-
-    Sex m_sex{Sex::Unknown};
 
     OwnerId m_selected_owner{};
     PatientId m_selected_patient{};

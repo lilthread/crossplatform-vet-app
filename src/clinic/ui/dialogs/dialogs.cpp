@@ -6,6 +6,8 @@
 
 namespace Vet::inline v1::UI
 {
+  inline static constexpr const char* sexes[] = {"Unknown", "Male", "Female"};
+
   auto Dialogs::render(Context& ctx) -> void
   {
     patient(ctx);
@@ -24,12 +26,12 @@ namespace Vet::inline v1::UI
       DateInput("Birth date", m_date);
       ::ImGui::InputTextMultiline("Notes", m_notes, sizeof(m_notes), ::ImVec2(350, 80));
 
-      int sex = static_cast<int>(m_sex);
+      int idx_sex{};
 
-      static constexpr const char* sexes[] = {"Unknown", "Male", "Female"};
-
-      if (::ImGui::Combo("Sex", &sex, sexes, IM_ARRAYSIZE(sexes)))
-        m_sex = static_cast<Sex>(sex);
+      if (::ImGui::Combo("Sex", &idx_sex, sexes, IM_ARRAYSIZE(sexes)))
+      {
+        m_sex = sexes[idx_sex];
+      }
 
       if (ctx.owners.empty())
       {
@@ -59,8 +61,8 @@ namespace Vet::inline v1::UI
 
       if (::ImGui::Button("Save") && !ctx.owners.empty())
       {
-        auto result = ctx.service.savePatient(
-          {PatientId{0}, m_selected_owner, m_name, m_species, m_breed, m_sex, m_date, m_notes});
+        auto result =
+          ctx.service.savePatient({PatientId{0}, m_selected_owner, m_name, m_species, m_breed, m_sex, m_date, m_notes});
         if (result)
         {
           ctx.data_dirty = true;
@@ -102,6 +104,7 @@ namespace Vet::inline v1::UI
           m_phone[0] = '\0';
           m_email[0] = '\0';
           m_address[0] = '\0';
+          m_sex = sexes[0];
 
           ::ImGui::CloseCurrentPopup();
         }

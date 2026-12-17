@@ -22,7 +22,7 @@ namespace Vet::inline v1
     std::string name{};
     std::string species{};
     std::string breed{};
-    Sex sex{Sex::Unknown};
+    Sex sex{};
     Date birth_date;
     std::string notes{};
   };
@@ -33,7 +33,7 @@ namespace Vet::inline v1
     PatientId patient_id{};
     DateTime starts_at{};
     std::string reason{};
-    AppointmentStatus status{AppointmentStatus::Scheduled};
+    AppointmentStatus status{};
   };
 
   struct MedicalRecord final
