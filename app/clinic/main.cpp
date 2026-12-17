@@ -55,7 +55,7 @@ SDL_AppResult SDL_AppInit(void**, int, char**)
     database = new Vet::Database("vetdatabase.db");
     database->initialize();
     ui = new Vet::UI::App(*database);
-    return SDL_APP_CONTINUE;
+    return ::SDL_APP_CONTINUE;
   }
   catch (const std::exception& e)
   {

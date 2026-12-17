@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+#include <chrono>
 
 namespace Vet::inline v1
 {
@@ -44,20 +45,22 @@ namespace Vet::inline v1
     Female
   };
 
-
-inline auto ToString(Sex s) -> std::string
-{
+  inline constexpr auto ToString(Sex s) noexcept -> char const*
+  {
     switch (s)
     {
-        case Sex::Unknown: return "Unknown";
-        case Sex::Male:    return "Male";
-        case Sex::Female:  return "Female";
+      case Sex::Unknown:
+        return "Unknown";
+      case Sex::Male:
+        return "Male";
+      case Sex::Female:
+        return "Female";
     }
 
     return "Unknown";
-}
+  }
 
-  inline auto ToString(AppointmentStatus s) -> std::string
+  inline constexpr auto ToString(AppointmentStatus s) noexcept -> char const*
   {
     switch (s)
     {
@@ -69,14 +72,12 @@ inline auto ToString(Sex s) -> std::string
         return "Completed";
       case AppointmentStatus::Cancelled:
         return "Cancelled";
-
       case AppointmentStatus::NoShow:
-
         return "No Show";
     }
-  return "Unknown";
+    return "Unknown";
   }
 
-  using Date = std::string;
-  using DateTime = std::string;
+  using Date = std::chrono::year_month_day;
+  using DateTime = std::chrono::sys_seconds;
 }

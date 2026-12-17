@@ -4,6 +4,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <chrono>
 #include "queries.hpp"
 
 namespace Vet::inline v1
@@ -55,6 +56,41 @@ namespace Vet::inline v1
         ::sqlite3_bind_null(m_stmt, index);
       }
 
+      auto bindDate(int index, std::chrono::year_month_day date) noexcept -> void
+      {
+        char buffer[16]{};
+
+        std::snprintf(buffer,
+                      sizeof(buffer),
+                      "%04d-%02u-%02u",
+                      static_cast<int>(date.year()),
+                      static_cast<unsigned>(date.month()),
+                      static_cast<unsigned>(date.day()));
+
+        bindText(index, std::string{buffer});
+      }
+
+      auto bindDateTime(int index, std::chrono::sys_seconds datetime) noexcept -> void
+      {
+        auto dp = floor<std::chrono::days>(datetime);
+        std::chrono::year_month_day date{dp};
+        std::chrono::hh_mm_ss time{datetime - dp};
+
+        char buffer[32]{};
+
+        std::snprintf(buffer,
+                      sizeof(buffer),
+                      "%04d-%02u-%02u %02lld:%02lld:%02lld",
+                      static_cast<int>(date.year()),
+                      static_cast<unsigned>(date.month()),
+                      static_cast<unsigned>(date.day()),
+                      static_cast<long long>(time.hours().count()),
+                      static_cast<long long>(time.minutes().count()),
+                      static_cast<long long>(time.seconds().count()));
+
+        bindText(index, std::string{buffer});
+      }
+
       auto done() -> void
       {
         if (::sqlite3_step(m_stmt) != SQLITE_DONE)
@@ -89,6 +125,40 @@ namespace Vet::inline v1
         return static_cast<E>(::sqlite3_column_int(m_stmt, index));
       }
 
+      auto colDate(int index) noexcept -> std::chrono::year_month_day
+      {
+        auto value = colText(index);
+
+        int y{}, m{}, d{};
+
+        if (std::sscanf(value.c_str(), "%4d-%2d-%2d", &y, &m, &d) != 3)
+          return std::chrono::year_month_day{};
+
+        auto date = std::chrono::year{y} / std::chrono::month{static_cast<unsigned>(m)}
+                    / std::chrono::day{static_cast<unsigned>(d)};
+
+        return date.ok() ? date : std::chrono::year_month_day{};
+      }
+
+      auto colDateTime(int index) noexcept -> std::chrono::sys_seconds
+      {
+        auto value = colText(index);
+
+        int y{}, m{}, d{}, h{}, min{}, s{};
+
+        if (std::sscanf(value.c_str(), "%4d-%2d-%2d %2d:%2d:%2d", &y, &m, &d, &h, &min, &s) != 6)
+          return {};
+
+        auto date = std::chrono::year{y} / std::chrono::month{static_cast<unsigned>(m)}
+                    / std::chrono::day{static_cast<unsigned>(d)};
+
+        if (!date.ok() || h < 0 || h > 23 || min < 0 || min > 59 || s < 0 || s > 59)
+          return {};
+
+        return std::chrono::sys_days{date} + std::chrono::hours{h} + std::chrono::minutes{min}
+               + std::chrono::seconds{s};
+      }
+
     private:
       ::sqlite3_stmt* m_stmt{};
     };
@@ -110,7 +180,7 @@ namespace Vet::inline v1
                      .species = s.colText(3),
                      .breed = s.colText(4),
                      .sex = s.colEnum<Sex>(5),
-                     .birth_date = s.colText(6),
+                     .birth_date = s.colDate(6),
                      .notes = s.colText(7)};
     }
 
@@ -118,7 +188,7 @@ namespace Vet::inline v1
     {
       return Appointment{.id = AppointmentId{s.colInt64(0)},
                          .patient_id = PatientId{s.colInt64(1)},
-                         .starts_at = s.colText(2),
+                         .starts_at = s.colDateTime(2),
                          .reason = s.colText(3),
                          .status = s.colEnum<AppointmentStatus>(4)};
     }
@@ -128,7 +198,7 @@ namespace Vet::inline v1
       return MedicalRecord{.id = RecordId{s.colInt64(0)},
                            .patient_id = PatientId{s.colInt64(1)},
                            .appointment_id = AppointmentId{s.colInt64(2)},
-                           .recorded_at = s.colText(3),
+                           .recorded_at = s.colDate(3),
                            .diagnosis = s.colText(4),
                            .treatment = s.colText(5),
                            .notes = s.colText(6)};
@@ -191,7 +261,7 @@ namespace Vet::inline v1
     s.bindText(3, patient.species);
     s.bindText(4, patient.breed);
     s.bindEnum(5, patient.sex);
-    s.bindText(6, patient.birth_date);
+    s.bindDate(6, patient.birth_date);
     s.bindText(7, patient.notes);
     s.done();
     return PatientId{::sqlite3_last_insert_rowid(m_db)};
@@ -201,7 +271,7 @@ namespace Vet::inline v1
   {
     auto s = Stmt{m_db, sql::insert_appointment};
     s.bindId(1, appointment.patient_id);
-    s.bindText(2, appointment.starts_at);
+    s.bindDateTime(2, appointment.starts_at);
     s.bindText(3, appointment.reason);
     s.bindEnum(4, appointment.status);
     s.done();
@@ -213,7 +283,7 @@ namespace Vet::inline v1
     auto s = Stmt{m_db, sql::insert_record};
     s.bindId(1, mrecord.patient_id);
     s.bindId(2, mrecord.appointment_id);
-    s.bindText(3, mrecord.recorded_at);
+    s.bindDate(3, mrecord.recorded_at);
     s.bindText(4, mrecord.diagnosis);
     s.bindText(5, mrecord.treatment);
     s.bindText(6, mrecord.notes);
@@ -302,6 +372,18 @@ namespace Vet::inline v1
     return out;
   }
 
+  auto Database::listMedicalRecords() const -> std::vector<MedicalRecord>
+  {
+    auto s = Stmt{m_db, sql::list_records_all};
+    auto out = std::vector<MedicalRecord>{};
+
+    while (s.stepRow())
+    {
+      out.push_back(readMedicalRecord(s));
+    }
+    return out;
+  }
+
   auto Database::updateOwner(Owner const& o) -> bool
   {
     auto s = Stmt{m_db, sql::update_owner};
@@ -322,7 +404,7 @@ namespace Vet::inline v1
     s.bindText(3, p.species);
     s.bindText(4, p.breed);
     s.bindEnum(5, p.sex);
-    s.bindText(6, p.birth_date);
+    s.bindDate(6, p.birth_date);
     s.bindText(7, p.notes);
     s.bindId(8, p.id);
     s.done();
@@ -362,7 +444,7 @@ namespace Vet::inline v1
     return changesOk();
   }
 
-  auto Database::count(Table t) const noexcept -> std::int64_t
+  auto Database::count(Table t) const -> std::int64_t
   {
     const char* sql = nullptr;
     switch (t)

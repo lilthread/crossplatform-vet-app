@@ -49,7 +49,7 @@ TEST_F(ServiceTest, CreatesOwner)
 
 TEST_F(ServiceTest, RequiresOwnerForPatient)
 {
-  const auto result = service->savePatient({Vet::PatientId{0}, Vet::OwnerId{0}, "Milo", "Cat", "", Vet::Sex::Male, "", ""});
+  const auto result = service->savePatient({Vet::PatientId{0}, Vet::OwnerId{0}, "Milo", "Cat", "", Vet::Sex::Male, {}, ""});
   EXPECT_FALSE(result);
 }
 
@@ -57,18 +57,18 @@ TEST_F(ServiceTest, CreatesPatientForExistingOwner)
 {
   const auto owner = service->saveOwner({.id=Vet::OwnerId{0}, .full_name="Owner"});
   ASSERT_TRUE(owner);
-  const auto patient = service->savePatient({Vet::PatientId{0}, owner.value(), "Milo", "Cat", "", Vet::Sex::Male, "", ""});
+  const auto patient = service->savePatient({Vet::PatientId{0}, owner.value(), "Milo", "Cat", "", Vet::Sex::Male, {}, ""});
   EXPECT_TRUE(patient);
 }
 
 TEST_F(ServiceTest, ValidatesAppointmentDateFormat)
 {
-  const auto result = service->saveAppointment({Vet::AppointmentId{0}, Vet::PatientId{1}, "tomorrow", "Checkup", Vet::AppointmentStatus::Scheduled});
+  const auto result = service->saveAppointment({Vet::AppointmentId{0}, Vet::PatientId{1}, {}, "Checkup", Vet::AppointmentStatus::Scheduled});
   EXPECT_FALSE(result);
 }
 
 TEST_F(ServiceTest, ValidatesMedicalDiagnosis)
 {
-  const auto result = service->saveMedicalRecord({Vet::RecordId{0}, Vet::PatientId{1}, Vet::AppointmentId{0}, "2026-12-14 10:00", "", "", ""});
+  const auto result = service->saveMedicalRecord({Vet::RecordId{0}, Vet::PatientId{1}, Vet::AppointmentId{0}, {}, "", "", ""});
   EXPECT_FALSE(result);
 }

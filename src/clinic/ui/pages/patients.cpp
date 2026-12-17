@@ -1,5 +1,5 @@
-#include "pages.hpp"
 #include "../components/components.hpp"
+#include "pages.hpp"
 
 #include <imgui.h>
 
@@ -29,13 +29,11 @@ namespace Vet::inline v1::UI
 
       ::ImGui::TableHeadersRow();
 
-      auto const patients = ctx.db.listPatients(ctx.search);
-
       PatientId delete_id{};
 
-      for (auto const& p : patients)
+      for (auto const& p : ctx.patients)
       {
-        auto owner = ctx.db.getOwner(p.owner_id);
+        auto owner = std::ranges::find_if(ctx.owners, [id = p.owner_id](auto const& o) { return o.id == id; });
 
         ::ImGui::TableNextRow();
 
@@ -49,11 +47,11 @@ namespace Vet::inline v1::UI
         ::ImGui::TextUnformatted(p.breed.c_str());
 
         ::ImGui::TableNextColumn();
-        ::ImGui::TextUnformatted(owner ? owner->full_name.c_str() : "—");
+        ::ImGui::TextUnformatted(owner != ctx.owners.end() ? owner->full_name.c_str() : "—");
 
         ::ImGui::TableNextColumn();
         const auto sex = ToString(p.sex);
-        ::ImGui::TextUnformatted(sex.c_str());
+        ::ImGui::TextUnformatted(sex);
 
         ::ImGui::TableNextColumn();
 
@@ -69,14 +67,10 @@ namespace Vet::inline v1::UI
 
       if (delete_id)
       {
-        try
-        {
-          ctx.db.deletePatient(delete_id);
-        }
-        catch (std::exception const& e)
-        {
-          ctx.logError(e.what());
-        }
+        if (!ctx.db.deletePatient(delete_id))
+          ctx.logError("Error couldn't delete patient");
+        else
+          ctx.data_dirty = true;
       }
     }
   }

@@ -41,7 +41,7 @@ namespace Vet::inline v1
     RecordId id{};
     PatientId patient_id{};
     AppointmentId appointment_id{};
-    std::string recorded_at{};
+    Date recorded_at{};
     std::string diagnosis{};
     std::string treatment{};
     std::string notes{};

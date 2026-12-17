@@ -1,9 +1,12 @@
 #pragma once
-
 #include <clinic/database/database.hpp>
+#include <clinic/models/entities.hpp>
 #include <clinic/services/clinic_service.hpp>
+#include <cstdint>
+#include <vector>
 
 #include <cstdio>
+#include <print>
 #include <string>
 
 namespace Vet::inline v1::UI
@@ -13,13 +16,17 @@ namespace Vet::inline v1::UI
     Database& db;
     ClinicService& service;
 
-    char* search{};
-    char* error{};
+    std::vector<Patient>& patients;
+    std::vector<Owner>& owners;
+    std::vector<Appointment>& appointments;
+    std::vector<MedicalRecord>& records;
 
-    auto logError(std::string const& message) const -> void
+    char* search{};
+    bool& data_dirty;
+
+    auto logError(auto const& message) const -> void
     {
-      if (error)
-        std::snprintf(error, 256, "%s", message.c_str());
+      std::println("{}", message);
     }
   };
 }

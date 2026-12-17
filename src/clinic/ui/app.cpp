@@ -5,12 +5,22 @@
 #include "pages/pages.hpp"
 
 #include <imgui.h>
+#include <stdexcept>
 
 namespace Vet::inline v1::UI
 {
   auto App::render() -> void
   {
-    Context ctx{.db = m_db, .service = m_service, .search = m_search, .error = m_error};
+    refreshData();
+
+    auto ctx = Context{.db = m_db,
+                       .service = m_service,
+                       .patients = m_patients,
+                       .owners = m_owners,
+                       .appointments = m_appointments,
+                       .records = m_records,
+                       .search = m_search,
+                       .data_dirty = m_data_dirty};
 
     ::ImGui::Begin("Veterinary Clinic",
                    nullptr,
@@ -52,14 +62,34 @@ namespace Vet::inline v1::UI
 
     m_dialogs.render(ctx);
 
-    if (m_error[0] != '\0')
+    /*if (m_error[0] != '\0')
     {
       ::ImGui::Spacing();
 
       ::ImGui::TextColored(::ImVec4(1.F, .25F, .25F, 1.F), "%s", m_error);
-    }
+    }*/
 
     ::ImGui::EndChild();
     ::ImGui::End();
+  }
+
+  auto App::refreshData() noexcept -> void
+  {
+    if (!m_data_dirty) [[likely]]
+      return;
+
+    try
+    {
+      m_patients = m_db.listPatients("");
+      m_owners = m_db.listOwners("");
+      m_appointments = m_db.listAppointments("", "");
+      m_records = m_db.listMedicalRecords();
+
+      m_data_dirty = false;
+    }
+    catch (std::runtime_error const& e)
+    {
+      std::println("{}", e.what());
+    }
   }
 }  // namespace Vet

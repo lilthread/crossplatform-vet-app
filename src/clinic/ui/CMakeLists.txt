@@ -11,6 +11,7 @@ target_sources(clin_vet_ui
         components/heading.cpp
         components/stat_card.cpp
         components/sidebar.cpp
+        components/datet_input.cpp
 
         pages/dashboard.cpp
         pages/patients.cpp

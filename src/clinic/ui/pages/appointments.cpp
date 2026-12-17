@@ -1,7 +1,8 @@
-#include "pages.hpp"
 #include "../components/components.hpp"
+#include "pages.hpp"
 
 #include <imgui.h>
+#include <stdexcept>
 
 namespace Vet::inline v1::UI
 {
@@ -22,24 +23,26 @@ namespace Vet::inline v1::UI
 
       ::ImGui::TableHeadersRow();
 
-      for (auto const& a : ctx.db.listAppointments("", ""))
+      for (auto const& a : ctx.appointments)
       {
-        auto p = ctx.db.getPatient(a.patient_id);
+        auto p = std::ranges::find_if(ctx.patients, [id = a.patient_id](auto const& p) { return p.id == id; });
 
         ::ImGui::TableNextRow();
 
         ::ImGui::TableNextColumn();
-        ::ImGui::TextUnformatted(a.starts_at.c_str());
+
+        auto recorded = std::format("{:%Y-%m-%d %H:%M:%S}", a.starts_at);
+        ::ImGui::TextUnformatted(recorded.c_str());
 
         ::ImGui::TableNextColumn();
-        ::ImGui::TextUnformatted(p ? p->name.c_str() : "—");
+        ::ImGui::TextUnformatted(p != ctx.patients.end() ? p->name.c_str() : "—");
 
         ::ImGui::TableNextColumn();
         ::ImGui::TextUnformatted(a.reason.c_str());
 
         ::ImGui::TableNextColumn();
         const auto status = ToString(a.status);
-        ::ImGui::TextUnformatted(status.c_str());
+        ::ImGui::TextUnformatted(status);
 
         ::ImGui::TableNextColumn();
 
@@ -49,17 +52,16 @@ namespace Vet::inline v1::UI
         {
           try
           {
-            ctx.db.updateAppointmentStatus(a.id, AppointmentStatus::Completed);
+            if (ctx.db.updateAppointmentStatus(a.id, AppointmentStatus::Completed))
+              ctx.data_dirty = true;
           }
-          catch (std::exception const& e)
+          catch (std::runtime_error const& e)
           {
             ctx.logError(e.what());
           }
         }
-
         ::ImGui::PopID();
       }
-
       ::ImGui::EndTable();
     }
   }

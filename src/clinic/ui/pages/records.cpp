@@ -1,7 +1,8 @@
-#include "pages.hpp"
 #include "../components/components.hpp"
+#include "pages.hpp"
 
 #include <imgui.h>
+#include <format>
 
 namespace Vet::inline v1::UI
 {
@@ -9,9 +10,7 @@ namespace Vet::inline v1::UI
   {
     heading("Medical records", "Clinical history for each patient.");
 
-    const auto patients = ctx.db.listPatients(ctx.search);
-
-    if (patients.empty())
+    if (ctx.patients.empty())
     {
       ::ImGui::TextDisabled("Register a patient before creating a record.");
       return;
@@ -20,15 +19,22 @@ namespace Vet::inline v1::UI
     if (::ImGui::Button("+ Add medical record"))
       ::ImGui::OpenPopup("New medical record");
 
-    for (auto const& p : patients)
+    for (auto const& p : ctx.patients)
     {
       ::ImGui::PushID(static_cast<int>(p.id.value));
 
       if (::ImGui::TreeNode("patient", "%s", p.name.c_str()))
       {
-        for (auto const& r : ctx.db.listMedicalRecords(p.id))
+        for (auto const& r : ctx.records)
         {
-          ::ImGui::Text("%s | %s", r.recorded_at.c_str(), r.diagnosis.c_str());
+          if (r.patient_id != p.id)
+            continue;
+
+          auto recorded = std::format("{:%Y-%m-%d}", r.recorded_at);
+
+          ::ImGui::Text("%s | %s",
+                        recorded.c_str(),
+                        r.diagnosis.c_str());
 
           if (!r.treatment.empty())
             ::ImGui::TextDisabled("Treatment: %s", r.treatment.c_str());

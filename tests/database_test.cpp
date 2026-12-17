@@ -76,8 +76,8 @@ TEST_F(DatabaseTest, PatientSearchTreatsInjectionAsData)
 {
   const auto owner = db->insertOwner({Vet::OwnerId{0}, "Owner", "", "", ""});
 
-  db->insertPatient({Vet::PatientId{0}, owner, "Milo", "Cat", "Domestic", Vet::Sex::Male, "", ""});
-  db->insertPatient({Vet::PatientId{0}, owner, "Luna", "Dog", "Poodle", Vet::Sex::Female, "", ""});
+  db->insertPatient({Vet::PatientId{0}, owner, "Milo", "Cat", "Domestic", Vet::Sex::Male, {}, ""});
+  db->insertPatient({Vet::PatientId{0}, owner, "Luna", "Dog", "Poodle", Vet::Sex::Female, {}, ""});
 
   const auto results = db->listPatients("' OR 1=1 --");
 

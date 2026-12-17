@@ -1,8 +1,8 @@
 #pragma once
 #include <sqlite3.h>
+#include <clinic/models/entities.hpp>
 #include <cstdint>
 #include <filesystem>
-#include <clinic/models/entities.hpp>
 #include <optional>
 #include <vector>
 
@@ -35,6 +35,7 @@ namespace Vet::inline v1
     auto listPatients(std::string const&) const -> std::vector<Patient>;
     auto listAppointments(std::string const&, std::string const&) const -> std::vector<Appointment>;
     auto listMedicalRecords(PatientId) const -> std::vector<MedicalRecord>;
+    auto listMedicalRecords() const -> std::vector<MedicalRecord>;
 
     auto updateOwner(Owner const&) -> bool;
     auto updatePatient(Patient const&) -> bool;
@@ -44,8 +45,8 @@ namespace Vet::inline v1
     auto deletePatient(PatientId) -> bool;
     auto deleteAppointment(AppointmentId) -> bool;
 
-    auto count(Table) const noexcept -> std::int64_t;
-    // Others
+    auto count(Table) const -> std::int64_t;
+
     Database(Database&&) = delete;
     Database(const Database&) = delete;
     void operator=(Database&&) = delete;
@@ -53,6 +54,7 @@ namespace Vet::inline v1
 
   private:
     ::sqlite3* m_db{};
+
     auto exec(char const* str) const -> void;
     auto changesOk() const noexcept -> bool;
   };

@@ -1,4 +1,5 @@
 #include "dialogs.hpp"
+#include "../components/components.hpp"
 
 #include <imgui.h>
 #include <exception>
@@ -20,7 +21,7 @@ namespace Vet::inline v1::UI
       ::ImGui::InputText("Name", m_name, sizeof(m_name));
       ::ImGui::InputText("Species", m_species, sizeof(m_species));
       ::ImGui::InputText("Breed", m_breed, sizeof(m_breed));
-      ::ImGui::InputText("Birth date", m_birth_date, sizeof(m_birth_date));
+      DateInput("Birth date", m_date);
       ::ImGui::InputTextMultiline("Notes", m_notes, sizeof(m_notes), ::ImVec2(350, 80));
 
       int sex = static_cast<int>(m_sex);
@@ -30,9 +31,7 @@ namespace Vet::inline v1::UI
       if (::ImGui::Combo("Sex", &sex, sexes, IM_ARRAYSIZE(sexes)))
         m_sex = static_cast<Sex>(sex);
 
-      const auto owners = ctx.db.listOwners("");
-
-      if (owners.empty())
+      if (ctx.owners.empty())
       {
         ::ImGui::TextDisabled("Create an owner first.");
       }
@@ -40,13 +39,13 @@ namespace Vet::inline v1::UI
       {
         const char* preview = "Select owner";
 
-        for (auto const& o : owners)
+        for (auto const& o : ctx.owners)
           if (o.id == m_selected_owner)
             preview = o.full_name.c_str();
 
         if (::ImGui::BeginCombo("Owner", preview))
         {
-          for (auto const& o : owners)
+          for (auto const& o : ctx.owners)
           {
             if (::ImGui::Selectable(o.full_name.c_str(), m_selected_owner == o.id))
             {
@@ -58,13 +57,13 @@ namespace Vet::inline v1::UI
         }
       }
 
-      if (::ImGui::Button("Save") && !owners.empty())
+      if (::ImGui::Button("Save") && !ctx.owners.empty())
       {
         auto result = ctx.service.savePatient(
-          {PatientId{0}, m_selected_owner, m_name, m_species, m_breed, m_sex, m_birth_date, m_notes});
-
+          {PatientId{0}, m_selected_owner, m_name, m_species, m_breed, m_sex, m_date, m_notes});
         if (result)
         {
+          ctx.data_dirty = true;
           *this = Dialogs{};
           ::ImGui::CloseCurrentPopup();
         }
@@ -98,6 +97,7 @@ namespace Vet::inline v1::UI
 
         if (result)
         {
+          ctx.data_dirty = true;
           m_owner_name[0] = '\0';
           m_phone[0] = '\0';
           m_email[0] = '\0';
@@ -124,9 +124,7 @@ namespace Vet::inline v1::UI
   {
     if (::ImGui::BeginPopupModal("New appointment", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      const auto patients = ctx.db.listPatients("");
-
-      if (patients.empty())
+      if (ctx.patients.empty())
       {
         ::ImGui::TextDisabled("Register a patient first.");
       }
@@ -134,13 +132,13 @@ namespace Vet::inline v1::UI
       {
         const char* preview = "Select patient";
 
-        for (auto const& p : patients)
+        for (auto const& p : ctx.patients)
           if (p.id == m_selected_patient)
             preview = p.name.c_str();
 
         if (::ImGui::BeginCombo("Patient", preview))
         {
-          for (auto const& p : patients)
+          for (auto const& p : ctx.patients)
           {
             if (::ImGui::Selectable(p.name.c_str(), m_selected_patient == p.id))
             {
@@ -151,18 +149,22 @@ namespace Vet::inline v1::UI
           ::ImGui::EndCombo();
         }
 
-        ::ImGui::InputText("Date/time (YYYY-MM-DD HH:MM)", m_appointment_date, sizeof(m_appointment_date));
+        DateTimeInput("Date/time (YYYY-MM-DD)", m_recorded_at);
 
         ::ImGui::InputText("Reason", m_reason, sizeof(m_reason));
 
         if (::ImGui::Button("Save##appointment"))
         {
-          auto result = ctx.service.saveAppointment(
-            {AppointmentId{0}, m_selected_patient, m_appointment_date, m_reason, AppointmentStatus::Scheduled});
+          auto result = ctx.service.saveAppointment({.id = AppointmentId{0},
+                                                     .patient_id = m_selected_patient,
+                                                     .starts_at = m_recorded_at,
+                                                     .reason = m_reason,
+                                                     .status = AppointmentStatus::Scheduled});
 
           if (result)
           {
-            m_appointment_date[0] = '\0';
+            ctx.data_dirty = true;
+            m_recorded_at = {};
             m_reason[0] = '\0';
 
             ::ImGui::CloseCurrentPopup();
@@ -187,9 +189,7 @@ namespace Vet::inline v1::UI
   {
     if (::ImGui::BeginPopupModal("New medical record", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      const auto patients = ctx.db.listPatients("");
-
-      if (patients.empty())
+      if (ctx.patients.empty())
       {
         ::ImGui::TextDisabled("Register a patient first.");
       }
@@ -197,13 +197,13 @@ namespace Vet::inline v1::UI
       {
         const char* preview = "Select patient";
 
-        for (auto const& p : patients)
+        for (auto const& p : ctx.patients)
           if (p.id == m_selected_record_patient)
             preview = p.name.c_str();
 
         if (::ImGui::BeginCombo("Patient##record", preview))
         {
-          for (auto const& p : patients)
+          for (auto const& p : ctx.patients)
           {
             if (::ImGui::Selectable(p.name.c_str(), m_selected_record_patient == p.id))
             {
@@ -214,7 +214,7 @@ namespace Vet::inline v1::UI
           ::ImGui::EndCombo();
         }
 
-        ::ImGui::InputText("Recorded at", m_recorded_at, sizeof(m_recorded_at));
+        DateInput("Recorded at", m_date);
 
         ::ImGui::InputText("Diagnosis", m_diagnosis, sizeof(m_diagnosis));
 
@@ -224,17 +224,17 @@ namespace Vet::inline v1::UI
 
         if (::ImGui::Button("Save##record"))
         {
-          auto result = ctx.service.saveMedicalRecord({RecordId{0},
-                                                       m_selected_record_patient,
-                                                       AppointmentId{0},
-                                                       m_recorded_at,
-                                                       m_diagnosis,
-                                                       m_treatment,
-                                                       m_record_notes});
+          auto result = ctx.service.saveMedicalRecord({.id = RecordId{0},
+                                                       .patient_id = m_selected_record_patient,
+                                                       .appointment_id = AppointmentId{0},
+                                                       .recorded_at = m_date,
+                                                       .diagnosis = m_diagnosis,
+                                                       .treatment = m_treatment,
+                                                       .notes = m_record_notes});
 
           if (result)
           {
-            m_recorded_at[0] = '\0';
+            ctx.data_dirty = true;
             m_diagnosis[0] = '\0';
             m_treatment[0] = '\0';
             m_record_notes[0] = '\0';

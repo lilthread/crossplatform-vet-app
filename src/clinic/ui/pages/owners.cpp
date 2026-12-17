@@ -1,8 +1,9 @@
-#include "pages.hpp"
 #include "../components/components.hpp"
+#include "pages.hpp"
 
 #include <imgui.h>
 #include <exception>
+#include <stdexcept>
 
 namespace Vet::inline v1::UI
 {
@@ -23,10 +24,9 @@ namespace Vet::inline v1::UI
 
       ::ImGui::TableHeadersRow();
 
-      auto const owners = ctx.db.listOwners(ctx.search);
       OwnerId delete_id{};
 
-      for (auto const& o : owners)
+      for (auto const& o : ctx.owners)
       {
         ::ImGui::TableNextRow();
 
@@ -58,9 +58,10 @@ namespace Vet::inline v1::UI
       {
         try
         {
-          ctx.db.deleteOwner(delete_id);
+          if (ctx.db.deleteOwner(delete_id))
+            ctx.data_dirty = true;
         }
-        catch (std::exception const& e)
+        catch (std::runtime_error const& e)
         {
           ctx.logError(e.what());
         }
