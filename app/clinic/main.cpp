@@ -1,4 +1,6 @@
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_stdinc.h>
 #include <clinic/database/database.hpp>
 #include <clinic/ui/app.hpp>
 #include <mutex>
@@ -17,8 +19,18 @@ namespace
 {
   SDL_Window* window{};
   SDL_Renderer* renderer{};
-  inline Vet::Database database{"vetdatabase.db"};
-  inline Vet::UI::App ui{database};
+  Vet::Database database{"vetdatabase.db"};
+  Vet::UI::App ui{database};
+
+  bool quit_requested = false;
+  Uint64 redraw_until = 0;
+  constexpr Uint64 redraw_grace_ms = 500;
+  bool window_shown = false;
+
+  inline auto requestRedraw() -> void
+  {
+    redraw_until = ::SDL_GetTicks() + redraw_grace_ms;
+  }
 
   inline auto theme() -> void
   {
@@ -58,23 +70,28 @@ namespace
 
 auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
 {
-  // try
-  //{
   if (!::SDL_Init(SDL_INIT_VIDEO))
-    return ::SDL_APP_FAILURE;  // throw std::runtime_error(::SDL_GetError());
+  {
+    ::SDL_Log("SDL_Init failed: %s", ::SDL_GetError());
+    return ::SDL_APP_FAILURE;
+  }
 
   if (!::SDL_CreateWindowAndRenderer("Veterinary Clinic", 1280, 800, SDL_WINDOW_RESIZABLE, &window, &renderer))
+  {
+    ::SDL_Log("CreateWindowAndRenderer failed: %s", ::SDL_GetError());
     return ::SDL_APP_FAILURE;  // throw std::runtime_error(::SDL_GetError());
+  }
 
-  // Create ImGui context
+  ::SDL_SetRenderVSync(renderer, 1);
+
   ::IMGUI_CHECKVERSION();
   ::ImGui::CreateContext();
 
-  // Apply theme
+  ::ImGuiIO& io = ::ImGui::GetIO();
+  io.IniFilename = nullptr;  // skip imgui.ini file IO
+
   theme();
   // Font
-  ::ImGuiIO& io = ::ImGui::GetIO();
-
   ::ImFontConfig config{};
   config.FontDataOwnedByAtlas = false;
 
@@ -82,20 +99,34 @@ auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
     const_cast<unsigned char*>(inter_font), static_cast<int>(inter_font_len), 17.0F, &config);
 
   if (!io.FontDefault)
+  {
+    ::SDL_Log("Failed to load Inter font");
     return ::SDL_APP_FAILURE;
-  // throw std::runtime_error("Failed to load Inter");
+  }
 
-  // Initialize backends
   if (!::ImGui_ImplSDL3_InitForSDLRenderer(window, renderer))
+  {
+    ::SDL_Log("Failed to initialize ImGui SDL3 backend");
     return ::SDL_APP_FAILURE;
-  // throw std::runtime_error("Failed to initialize ImGui SDL3 backend");
+  }
 
   if (!::ImGui_ImplSDLRenderer3_Init(renderer))
+  {
+    ::SDL_Log("Failed to initialize ImGui SDL renderer backend");
     return ::SDL_APP_FAILURE;
-  // throw std::runtime_error("Failed to initialize ImGui SDL renderer backend");
+  }
 
-  // Initialize application
+  const Uint64 t0 = ::SDL_GetPerformanceCounter();
   database.initialize();
+#ifndef NDEBUG
+  ::SDL_Log("db init: %.1f ms",
+            static_cast<double>(::SDL_GetPerformanceCounter() - t0) * 1000.0
+              / static_cast<double>(::SDL_GetPerformanceFrequency()));
+#else
+  (void)t0;
+#endif
+
+  requestRedraw();
   return ::SDL_APP_CONTINUE;
 }
 
@@ -103,26 +134,51 @@ auto SDL_AppEvent(void*, ::SDL_Event* event) -> ::SDL_AppResult
 {
   ::ImGui_ImplSDL3_ProcessEvent(event);
   if (event->type == ::SDL_EVENT_QUIT)
+  {
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
     return ::SDL_APP_SUCCESS;
-  if (event->type == SDL_EVENT_KEY_DOWN && event->key.key == SDLK_Q && !event->key.repeat
-      && !::ImGui::GetIO().WantCaptureKeyboard)
+#else
+    quit_requested = true;
+#endif
+  }
+  if (event->key.key == SDLK_ESCAPE)
     return ::SDL_APP_SUCCESS;
+  requestRedraw();
   return ::SDL_APP_CONTINUE;
 }
 
 auto SDL_AppIterate(void*) -> ::SDL_AppResult
 {
+  auto const& io = ::ImGui::GetIO();
+  bool const busy = ::SDL_GetTicks() < redraw_until || io.WantTextInput  // caret blinks
+                    || ::ImGui::IsAnyItemActive() || quit_requested;
+
+  if (!busy)
+  {
+    ::SDL_Delay(16);
+    return ::SDL_APP_CONTINUE;
+  }
   ::ImGui_ImplSDLRenderer3_NewFrame();
   ::ImGui_ImplSDL3_NewFrame();
   ::ImGui::NewFrame();
+
   ::ImGui::SetNextWindowPos({0, 0});
-  ::ImGui::SetNextWindowSize(::ImGui::GetIO().DisplaySize);
+  ::ImGui::SetNextWindowSize(io.DisplaySize);
+
   ui.render();
+
   ::ImGui::Render();
   ::SDL_SetRenderDrawColor(renderer, 14, 19, 22, 255);
   ::SDL_RenderClear(renderer);
   ::ImGui_ImplSDLRenderer3_RenderDrawData(::ImGui::GetDrawData(), renderer);
   ::SDL_RenderPresent(renderer);
+
+  if (!window_shown)
+  {
+    ::SDL_ShowWindow(window);
+    window_shown = true;
+  }
+ 
   return ::SDL_APP_CONTINUE;
 }
 
