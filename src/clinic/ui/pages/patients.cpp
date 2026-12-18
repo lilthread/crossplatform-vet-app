@@ -2,6 +2,7 @@
 #include "pages.hpp"
 
 #include <imgui.h>
+#include <imgui_stdlib.h>
 
 namespace Vet::inline v1::UI
 {
@@ -11,7 +12,7 @@ namespace Vet::inline v1::UI
 
     ::ImGui::SetNextItemWidth(280);
 
-    ::ImGui::InputTextWithHint("##patientsearch", "Search name, species or breed", ctx.dialogs.search, 128);
+    ::ImGui::InputTextWithHint("##patientsearch", "Search name, species or breed", &ctx.dialogs.search);
 
     ::ImGui::SameLine();
 

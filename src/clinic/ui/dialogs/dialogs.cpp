@@ -3,7 +3,7 @@
 #include "../context.hpp"
 
 #include <imgui.h>
-#include <exception>
+#include <imgui_stdlib.h>
 
 namespace Vet::inline v1::UI
 {
@@ -13,11 +13,11 @@ namespace Vet::inline v1::UI
   {
     if (::ImGui::BeginPopupModal("Register patient", &patient_open, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ::ImGui::InputText("Name", name, sizeof(name));
-      ::ImGui::InputText("Species", species, sizeof(species));
-      ::ImGui::InputText("Breed", breed, sizeof(breed));
+      ::ImGui::InputText("Name", &name);
+      ::ImGui::InputText("Species", &species);
+      ::ImGui::InputText("Breed", &breed);
       DateInput("Birth date", date);
-      ::ImGui::InputTextMultiline("Notes", notes, sizeof(notes), ::ImVec2(350, 80));
+      ::ImGui::InputTextMultiline("Notes", &notes, ::ImVec2(350, 80));
 
       int idx_sex{};
 
@@ -80,10 +80,10 @@ namespace Vet::inline v1::UI
   {
     if (::ImGui::BeginPopupModal("Add owner", &owner_open, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ::ImGui::InputText("Full name", owner_name, sizeof(owner_name));
-      ::ImGui::InputText("Phone", phone, sizeof(phone));
-      ::ImGui::InputText("Email", email, sizeof(email));
-      ::ImGui::InputText("Address", address, sizeof(address));
+      ::ImGui::InputText("Full name", &owner_name);
+      ::ImGui::InputText("Phone", &phone);
+      ::ImGui::InputText("Email", &email);
+      ::ImGui::InputText("Address", &address);
 
       if (::ImGui::Button("Save##owner"))
       {
@@ -146,7 +146,7 @@ namespace Vet::inline v1::UI
 
         DateTimeInput("Date/time (YYYY-MM-DD)", recorded_at);
 
-        ::ImGui::InputText("Reason", reason, sizeof(reason));
+        ::ImGui::InputText("Reason", &reason);
 
         if (::ImGui::Button("Save##appointment"))
         {
@@ -211,11 +211,11 @@ namespace Vet::inline v1::UI
 
         DateInput("Recorded at", date);
 
-        ::ImGui::InputText("Diagnosis", diagnosis, sizeof(diagnosis));
+        ::ImGui::InputText("Diagnosis", &diagnosis);
 
-        ::ImGui::InputText("Treatment", treatment, sizeof(treatment));
+        ::ImGui::InputText("Treatment", &treatment);
 
-        ::ImGui::InputTextMultiline("Notes", record_notes, sizeof(record_notes), ::ImVec2(350, 80));
+        ::ImGui::InputTextMultiline("Notes", &record_notes, ::ImVec2(350, 80));
 
         if (::ImGui::Button("Save##record"))
         {
