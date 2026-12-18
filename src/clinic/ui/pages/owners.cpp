@@ -49,7 +49,7 @@ namespace Vet::inline v1::UI
 
         ::ImGui::PushID(static_cast<int>(o.id.value));
 
-        if (::ImGui::SmallButton("Delete"))
+        if (::ImGui::Button("Delete", ::ImVec2(-FLT_MIN, 0)))
           delete_id = o.id;
 
         ::ImGui::PopID();
