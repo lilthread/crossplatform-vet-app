@@ -12,7 +12,10 @@ namespace Vet::inline v1::UI
     heading("Owners", "People responsible for your patients.");
 
     if (::ImGui::Button("+ Add owner"))
+    {
+      ctx.dialogs.owner_open = true;
       ::ImGui::OpenPopup("Add owner");
+    }
 
     if (::ImGui::BeginTable("owners", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
     {

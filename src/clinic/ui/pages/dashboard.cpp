@@ -11,33 +11,42 @@ namespace Vet::inline v1::UI
     heading("Clinic overview", "A summary of your veterinary clinic.");
 
     if (::ImGui::Button("+ Register patient"))
+    {
+      ctx.dialogs.patient_open = true;
       ::ImGui::OpenPopup("Register patient");
+    }
 
     ::ImGui::SameLine();
 
     if (::ImGui::Button("+ Add owner"))
+    {
+      ctx.dialogs.owner_open = true;
       ::ImGui::OpenPopup("Add owner");
+    }
 
     ::ImGui::SameLine();
 
     if (::ImGui::Button("+ Appointment"))
+    {
+      ctx.dialogs.appointment_open = true;
       ::ImGui::OpenPopup("New appointment");
+    }
 
     ::ImGui::Spacing();
 
     if (::ImGui::BeginTable("stats", 4, ImGuiTableFlags_SizingStretchSame))
     {
       ::ImGui::TableNextColumn();
-      statCard("PATIENTS", static_cast<int>(ctx.patients.size()), "Registered animals");
+      statCard("PATIENTS", static_cast<int>(ctx.patients.size()));
 
       ::ImGui::TableNextColumn();
-      statCard("OWNERS", static_cast<int>(ctx.owners.size()), "Registered owners");
+      statCard("OWNERS", static_cast<int>(ctx.owners.size()));
 
       ::ImGui::TableNextColumn();
-      statCard("APPOINTMENTS", static_cast<int>(ctx.appointments.size()), "All appointments");
+      statCard("APPOINTMENTS", static_cast<int>(ctx.appointments.size()));
 
       ::ImGui::TableNextColumn();
-      statCard("MEDICAL RECORDS", static_cast<int>(ctx.records.size()), "Clinical history");
+      statCard("MEDICAL RECORDS", static_cast<int>(ctx.records.size()));
 
       ::ImGui::EndTable();
     }

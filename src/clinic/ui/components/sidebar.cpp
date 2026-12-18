@@ -15,16 +15,8 @@ namespace Vet::inline v1::UI
 
     auto item = [&current](const char* label, Page page) -> void
     {
-      const bool active = current == page;
-
-      if (active)
-        ::ImGui::PushStyleColor(ImGuiCol_Button, ::ImVec4(.12F, .40F, .33F, 1.F));
-
       if (::ImGui::Button(label, ::ImVec2(-1, 38)))
         current = page;
-
-      if (active)
-        ::ImGui::PopStyleColor();
     };
 
     item("Dashboard", Page::Dashboard);

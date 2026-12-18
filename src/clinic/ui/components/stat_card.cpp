@@ -1,21 +1,23 @@
-#include "components.hpp"
 #include <imgui.h>
+#include "components.hpp"
 
 namespace Vet::inline v1::UI
 {
-  auto statCard(const char* label, int value, const char* hint) noexcept -> void
+  auto statCard(char const* label, int value, char const* hint) -> void
   {
-    ::ImGui::BeginChild(label, ::ImVec2(0, 100), true);
+    if (::ImGui::BeginChild(
+          label, {0, 100}, true, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
+    {
+      ::ImGui::TextDisabled("%s", label);
 
-    ::ImGui::TextDisabled("%s", label);
-    ::ImGui::Spacing();
+      ::ImGui::Spacing();
 
-    ::ImGui::SetWindowFontScale(1.7F);
-    ::ImGui::Text("%d", value);
-    ::ImGui::SetWindowFontScale(1.0F);
+      ::ImGui::SetWindowFontScale(1.4F);
+      ::ImGui::Text("%d", value);
+      ::ImGui::SetWindowFontScale(1.0F);
 
-    ::ImGui::TextDisabled("%s", hint);
-
+      ::ImGui::TextDisabled("%s", hint);
+    }
     ::ImGui::EndChild();
   }
 }

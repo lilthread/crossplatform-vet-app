@@ -29,12 +29,9 @@ namespace Vet::inline v1::UI
     std::vector<Appointment> m_appointments{};
     std::vector<MedicalRecord> m_records{};
 
-    bool m_data_dirty{true};
-
-    Page m_current{Page::Dashboard};
     Dialogs m_dialogs{};
-
-    char m_search[128]{};
+    Page m_current{Page::Dashboard};
+    bool m_data_dirty{true};
 
     auto refreshData() noexcept -> void;
   };

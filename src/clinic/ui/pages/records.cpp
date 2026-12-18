@@ -17,7 +17,10 @@ namespace Vet::inline v1::UI
     }
 
     if (::ImGui::Button("+ Add medical record"))
-      ::ImGui::OpenPopup("New medical record");
+    {
+      ctx.dialogs.record_open = true;
+      ImGui::OpenPopup("New medical record");
+    }
 
     for (auto const& p : ctx.patients)
     {
@@ -32,9 +35,7 @@ namespace Vet::inline v1::UI
 
           auto recorded = std::format("{:%Y-%m-%d}", r.recorded_at);
 
-          ::ImGui::Text("%s | %s",
-                        recorded.c_str(),
-                        r.diagnosis.c_str());
+          ::ImGui::Text("%s | %s", recorded.c_str(), r.diagnosis.c_str());
 
           if (!r.treatment.empty())
             ::ImGui::TextDisabled("Treatment: %s", r.treatment.c_str());

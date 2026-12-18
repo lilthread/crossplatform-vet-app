@@ -17,7 +17,7 @@ namespace Vet::inline v1::UI
 
   auto sidebar(Page& current) -> void;
 
-  auto statCard(const char* label, int value, const char* hint) noexcept -> void;
+  auto statCard(const char* label, int value, const char* hint = "") -> void;
 
   auto DateInput(char const* label, std::chrono::year_month_day& date) -> bool;
   auto DateTimeInput(char const* label, std::chrono::sys_seconds& datetime) -> bool;

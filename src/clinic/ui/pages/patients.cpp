@@ -11,12 +11,15 @@ namespace Vet::inline v1::UI
 
     ::ImGui::SetNextItemWidth(280);
 
-    ::ImGui::InputTextWithHint("##patientsearch", "Search name, species or breed", ctx.search, 128);
+    ::ImGui::InputTextWithHint("##patientsearch", "Search name, species or breed", ctx.dialogs.search, 128);
 
     ::ImGui::SameLine();
 
     if (::ImGui::Button("+ Register patient"))
+    {
+      ctx.dialogs.patient_open = true;
       ::ImGui::OpenPopup("Register patient");
+    }
 
     if (::ImGui::BeginTable("patients", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders | ImGuiTableFlags_Resizable))
     {

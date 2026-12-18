@@ -17,7 +17,10 @@ namespace Vet::inline v1::UI
     heading("Appointments", "Schedule and update clinic visits.");
 
     if (::ImGui::Button("+ New appointment"))
+    {
+      ctx.dialogs.appointment_open = true;
       ::ImGui::OpenPopup("New appointment");
+    }
 
     if (::ImGui::BeginTable("appointments", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
     {

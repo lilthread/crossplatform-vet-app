@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <print>
 #include <string>
+#include "dialogs/dialogs.hpp"
 
 namespace Vet::inline v1::UI
 {
@@ -21,7 +22,8 @@ namespace Vet::inline v1::UI
     std::vector<Appointment>& appointments;
     std::vector<MedicalRecord>& records;
 
-    char* search{};
+    Dialogs& dialogs;
+
     bool& data_dirty;
 
     auto logError(auto const& message) const -> void

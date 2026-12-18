@@ -1,11 +1,10 @@
 #include "app.hpp"
 
+#include <imgui.h>
+#include <stdexcept>
 #include "components/components.hpp"
 #include "context.hpp"
 #include "pages/pages.hpp"
-
-#include <imgui.h>
-#include <stdexcept>
 
 namespace Vet::inline v1::UI
 {
@@ -19,13 +18,13 @@ namespace Vet::inline v1::UI
                        .owners = m_owners,
                        .appointments = m_appointments,
                        .records = m_records,
-                       .search = m_search,
+                       .dialogs = m_dialogs,
                        .data_dirty = m_data_dirty};
 
     ::ImGui::Begin("Veterinary Clinic",
                    nullptr,
                    ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize
-                     | ImGuiWindowFlags_NoSavedSettings);
+                     | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar);
 
     sidebar(m_current);
 
@@ -60,7 +59,10 @@ namespace Vet::inline v1::UI
         break;
     }
 
-    m_dialogs.render(ctx);
+    m_dialogs.patient(ctx);
+    m_dialogs.owner(ctx);
+    m_dialogs.appointment(ctx);
+    m_dialogs.record(ctx);
 
     /*if (m_error[0] != '\0')
     {
