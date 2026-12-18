@@ -6,6 +6,22 @@ namespace Vet::inline v1::UI
 {
   using namespace std::chrono;
 
+  namespace
+  {
+    // Compact int field with a "-" / "+" free look: fixed width, no step buttons.
+    inline auto CompactInt(char const* id, int* value, float width) -> bool
+    {
+      ::ImGui::SetNextItemWidth(width);
+      return ::ImGui::InputInt(id, value, 0, 0); // step = 0 hides the +/- buttons
+    }
+
+    inline auto CompactU32(char const* id, unsigned* value, float width) -> bool
+    {
+      ::ImGui::SetNextItemWidth(width);
+      return ::ImGui::InputScalar(id, ImGuiDataType_U32, value);
+    }
+  } // namespace
+
   auto DateInput(char const* label, std::chrono::year_month_day& date) -> bool
   {
     int year = static_cast<int>(date.year());
@@ -15,12 +31,20 @@ namespace Vet::inline v1::UI
     bool changed = false;
 
     ::ImGui::PushID(label);
-
     ::ImGui::Text("%s", label);
 
-    changed |= ::ImGui::InputInt("Year", &year);
-    changed |= ::ImGui::InputScalar("Month", ImGuiDataType_U32, &month);
-    changed |= ::ImGui::InputScalar("Day", ImGuiDataType_U32, &day);
+    // Widths based on font size so it scales with DPI / font changes
+    float const em = ::ImGui::GetFontSize();
+    float const w_year = em * 5.0f;
+    float const w_small = em * 3.0f;
+
+    changed |= CompactInt("##year", &year, w_year);
+    ::ImGui::SameLine();
+    changed |= CompactU32("##month", &month, w_small);
+    ::ImGui::SameLine();
+    changed |= CompactU32("##day", &day, w_small);
+    ::ImGui::SameLine();
+    ::ImGui::TextDisabled("Y / M / D");
 
     ::ImGui::PopID();
 
@@ -45,21 +69,35 @@ namespace Vet::inline v1::UI
     unsigned month = static_cast<unsigned>(date.month());
     unsigned day = static_cast<unsigned>(date.day());
 
-    int hour = time.hours().count();
-    int minute = time.minutes().count();
+    int hour = static_cast<int>(time.hours().count());
+    int minute = static_cast<int>(time.minutes().count());
 
     bool changed = false;
 
     ::ImGui::PushID(label);
-
     ::ImGui::Text("%s", label);
 
-    changed |= ::ImGui::InputInt("Year", &year);
-    changed |= ::ImGui::InputScalar("Month", ImGuiDataType_U32, &month);
-    changed |= ::ImGui::InputScalar("Day", ImGuiDataType_U32, &day);
+    float const em = ::ImGui::GetFontSize();
+    float const w_year = em * 5.0f;
+    float const w_small = em * 3.0f;
 
-    changed |= ::ImGui::InputInt("Hour", &hour);
-    changed |= ::ImGui::InputInt("Minute", &minute);
+    // Date row
+    changed |= CompactInt("##year", &year, w_year);
+    ::ImGui::SameLine();
+    changed |= CompactU32("##month", &month, w_small);
+    ::ImGui::SameLine();
+    changed |= CompactU32("##day", &day, w_small);
+    ::ImGui::SameLine();
+    ::ImGui::TextDisabled("Y / M / D");
+
+    // Time row
+    changed |= CompactInt("##hour", &hour, w_small);
+    ::ImGui::SameLine();
+    ::ImGui::TextUnformatted(":");
+    ::ImGui::SameLine();
+    changed |= CompactInt("##minute", &minute, w_small);
+    ::ImGui::SameLine();
+    ::ImGui::TextDisabled("H : M");
 
     ::ImGui::PopID();
 
@@ -75,4 +113,4 @@ namespace Vet::inline v1::UI
 
     return changed;
   }
-}
+} // namespace Vet::inline v1::UI
