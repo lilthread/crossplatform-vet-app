@@ -4,10 +4,11 @@
 
 #include <imgui.h>
 #include <imgui_stdlib.h>
+#include <array>
 
 namespace Vet::inline v1::UI
 {
-  inline static constexpr const char* sexes[] = {"Unknown", "Male", "Female"};
+  inline constexpr std::array kSexes{"Unknown", "Male", "Female"};
 
   auto Dialogs::patient(Context& ctx) -> void
   {
@@ -19,11 +20,22 @@ namespace Vet::inline v1::UI
       DateInput("Birth date", date);
       ::ImGui::InputTextMultiline("Notes", &notes, ::ImVec2(350, 80));
 
-      int idx_sex{};
 
-      if (::ImGui::Combo("Sex", &idx_sex, sexes, IM_ARRAYSIZE(sexes)))
+      char const* preview = sex.empty() ? "Select sex" : sex.c_str();
+
+      if (::ImGui::BeginCombo("Sex", preview))
       {
-        sex = sexes[idx_sex];
+        for (auto const& s : kSexes)
+        {
+          bool const is_selected = (sex == s);
+
+          if (::ImGui::Selectable(s, is_selected))
+            sex = s;
+
+          if (is_selected)
+            ::ImGui::SetItemDefaultFocus();
+        }
+        ::ImGui::EndCombo();
       }
 
       if (ctx.owners.empty())
@@ -54,8 +66,7 @@ namespace Vet::inline v1::UI
 
       if (::ImGui::Button("Save") && !ctx.owners.empty())
       {
-        auto result =
-          ctx.service.savePatient({PatientId{0}, selected_owner, name, species, breed, sex, date, notes});
+        auto result = ctx.service.savePatient({PatientId{0}, selected_owner, name, species, breed, sex, date, notes});
         if (result)
         {
           ctx.data_dirty = true;
@@ -96,7 +107,7 @@ namespace Vet::inline v1::UI
           phone[0] = '\0';
           email[0] = '\0';
           address[0] = '\0';
-          sex = sexes[0];
+          sex = kSexes[0];
 
           ::ImGui::CloseCurrentPopup();
         }
