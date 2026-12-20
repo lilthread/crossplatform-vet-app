@@ -21,8 +21,8 @@ namespace Vet::inline v1::UI
     std::string treatment{};
     std::string record_notes{};
     std::string sex{"Unknown"};
-    Date date{std::chrono::year{2000}, std::chrono::month{1}, std::chrono::day{1}};
-    DateTime recorded_at{};
+    Date date{std::chrono::year{2027}, std::chrono::month{1}, std::chrono::day{1}};
+    DateTime recorded_at {std::chrono::sys_days{std::chrono::year{2027} / 1 / 1}};
     OwnerId selected_owner{};
     PatientId selected_patient{};
     PatientId selected_record_patient{};
