@@ -19,7 +19,11 @@ namespace
 {
   SDL_Window* window{};
   SDL_Renderer* renderer{};
+#ifdef __EMSCRIPTEN__
+  Vet::Database database{"/data/vetdatabase.db"};
+#else
   Vet::Database database{"vetdatabase.db"};
+#endif
   Vet::UI::App ui{database};
 
   bool quit_requested = false;
@@ -76,11 +80,16 @@ auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
     return ::SDL_APP_FAILURE;
   }
 
-  if (!::SDL_CreateWindowAndRenderer("Veterinary Clinic", 1280, 800, SDL_WINDOW_RESIZABLE, &window, &renderer))
+  if (!::SDL_CreateWindowAndRenderer(
+        "Veterinary Clinic", 1280, 800, SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE, &window, &renderer))
   {
     ::SDL_Log("CreateWindowAndRenderer failed: %s", ::SDL_GetError());
     return ::SDL_APP_FAILURE;  // throw std::runtime_error(::SDL_GetError());
   }
+
+#ifdef __EMSCRIPTEN__
+  ::SDL_SetWindowFillDocument(window, true);
+#endif
 
   ::SDL_SetRenderVSync(renderer, 1);
 
@@ -96,7 +105,7 @@ auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
   config.FontDataOwnedByAtlas = false;
 
   io.FontDefault = io.Fonts->AddFontFromMemoryTTF(
-    const_cast<unsigned char*>(inter_font), static_cast<int>(inter_font_len), 17.0F, &config);
+    const_cast<unsigned char*>(inter_font), static_cast<int>(inter_font_len), 18.0F, &config);
 
   if (!io.FontDefault)
   {
@@ -170,7 +179,9 @@ auto SDL_AppIterate(void*) -> ::SDL_AppResult
   ::ImGui::Render();
   ::SDL_SetRenderDrawColor(renderer, 14, 19, 22, 255);
   ::SDL_RenderClear(renderer);
-  ::ImGui_ImplSDLRenderer3_RenderDrawData(::ImGui::GetDrawData(), renderer);
+  ::SDL_SetRenderScale(renderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
+  ::ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+
   ::SDL_RenderPresent(renderer);
 
   if (!window_shown)
@@ -178,7 +189,7 @@ auto SDL_AppIterate(void*) -> ::SDL_AppResult
     ::SDL_ShowWindow(window);
     window_shown = true;
   }
- 
+
   return ::SDL_APP_CONTINUE;
 }
 

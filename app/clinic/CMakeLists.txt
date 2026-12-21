@@ -33,6 +33,8 @@ if(EMSCRIPTEN)
     target_link_options(${PROJECT_NAME}
         PRIVATE
             "--shell-file=${CMAKE_SOURCE_DIR}/cmake/emscripten/shell.html"
+            "--pre-js=${CMAKE_SOURCE_DIR}/cmake/emscripten/idbfs.js"
+            "-lidbfs.js"
             "-sALLOW_MEMORY_GROWTH=1"
     )
 
