@@ -1,10 +1,10 @@
 #include "database.hpp"
 #include <sqlite3.h>
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
-#include <chrono>
 #include "queries.hpp"
 
 namespace Vet::inline v1
@@ -51,37 +51,20 @@ namespace Vet::inline v1
 
       auto bindDate(int index, std::chrono::year_month_day date) noexcept -> void
       {
-        char buffer[16]{};
-
-        std::snprintf(buffer,
-                      sizeof(buffer),
-                      "%04d-%02u-%02u",
-                      static_cast<int>(date.year()),
-                      static_cast<unsigned>(date.month()),
-                      static_cast<unsigned>(date.day()));
-
-        bindText(index, std::string{buffer});
+        auto buffer = std::format("{:%Y-%m-%d}", date);
+        bindText(index, buffer);
       }
 
       auto bindDateTime(int index, std::chrono::sys_seconds datetime) noexcept -> void
       {
-        auto dp = floor<std::chrono::days>(datetime);
-        std::chrono::year_month_day date{dp};
-        std::chrono::hh_mm_ss time{datetime - dp};
+        auto dp = std::chrono::floor<std::chrono::days>(datetime);
+        auto date = std::chrono::year_month_day{dp};
+        auto time = std::chrono::hh_mm_ss{datetime - dp};
 
-        char buffer[32]{};
+        auto buffer = std::format(
+          "{:%Y-%m-%d} {:02}:{:02}:{:02}", date, time.hours().count(), time.minutes().count(), time.seconds().count());
 
-        std::snprintf(buffer,
-                      sizeof(buffer),
-                      "%04d-%02u-%02u %02lld:%02lld:%02lld",
-                      static_cast<int>(date.year()),
-                      static_cast<unsigned>(date.month()),
-                      static_cast<unsigned>(date.day()),
-                      static_cast<long long>(time.hours().count()),
-                      static_cast<long long>(time.minutes().count()),
-                      static_cast<long long>(time.seconds().count()));
-
-        bindText(index, std::string{buffer});
+        bindText(index, buffer);
       }
 
       auto done() -> void
@@ -400,7 +383,7 @@ namespace Vet::inline v1
   auto Database::updateAppointmentStatus(AppointmentId id, AppointmentStatus status) -> bool
   {
     auto s = Stmt{m_db, sql::update_appointment};
-    s.bindText(1, ToString( status));
+    s.bindText(1, ToString(status));
     s.bindId(2, id);
     s.done();
     return changesOk();

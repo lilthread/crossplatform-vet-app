@@ -63,7 +63,7 @@ FixNamespaceComments: false
 SpacesBeforeTrailingComments: 2
 
 # C++ standard
-Standard: c++26
+Standard: c++23
 
 # Other
 SeparateDefinitionBlocks: Always
