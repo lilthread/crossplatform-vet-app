@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include "../components/components.hpp"
 #include "pages.hpp"
+#include <algorithm>
 
 namespace Vet::inline v1::UI
 {

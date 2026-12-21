@@ -3,6 +3,7 @@
 #include "../components/components.hpp"
 
 #include <imgui.h>
+#include <algorithm>
 
 namespace Vet::inline v1::UI
 {

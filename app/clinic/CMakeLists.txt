@@ -30,10 +30,17 @@ if(EMSCRIPTEN)
         SUFFIX ".html"
     )
 
-    install(FILES
-        ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.html
-        ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.js
-        ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.wasm
+    target_link_options(${PROJECT_NAME}
+        PRIVATE
+            "--shell-file=${CMAKE_SOURCE_DIR}/cmake/emscripten/shell.html"
+            "-sALLOW_MEMORY_GROWTH=1"
+    )
+
+    install(
+        FILES
+            "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.html"
+            "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.js"
+            "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.wasm"
         DESTINATION web
     )
 

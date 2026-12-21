@@ -1,6 +1,6 @@
 include(CTest)
 
-if(BUILD_TESTING)
+if(BUILD_TESTING AND !EMSCRIPTEN)
     find_package(GTest CONFIG REQUIRED)
 
     add_executable(clin_vet_tests
