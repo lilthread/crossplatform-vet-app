@@ -64,17 +64,20 @@ namespace Vet::inline v1::UI
         }
       }
 
-      if (::ImGui::Button("Save") && !ctx.owners.empty())
+      if (!ctx.owners.empty())
       {
-        auto result = ctx.service.savePatient({PatientId{0}, selected_owner, name, species, breed, sex, date, notes});
-        if (result)
+        if (::ImGui::Button("Save"))
         {
-          ctx.data_dirty = true;
-          ::ImGui::CloseCurrentPopup();
-        }
-        else
-        {
-          ctx.logError(result.error());
+          auto result = ctx.service.savePatient({PatientId{0}, selected_owner, name, species, breed, sex, date, notes});
+          if (result)
+          {
+            ctx.data_dirty = true;
+            ::ImGui::CloseCurrentPopup();
+          }
+          else
+          {
+            ctx.logError(result.error());
+          }
         }
       }
 
