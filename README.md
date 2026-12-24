@@ -21,32 +21,58 @@ Designed to help veterinary clinics manage patients, appointments, and medical r
 
 ## Building
 
-Clone the repository:
-
 ```bash
 git clone https://github.com/lilthread/crossplatform-vet-app.git
 cd crossplatform-vet-app
 ```
 
-Initialize the repository dependencies:
+### Option 1: Dev Container
+Requires Docker, you may need to allow graphical display access first.
+example:
 
 ```bash
-git submodule update --init --recursive
+xhost +SI:localuser:$(id -un)
 ```
 
-Configure the project using one of the available CMake presets:
+```bash
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . bash
+```
+
+Submodules and vcpkg are set up automatically when the container is created. Then build:
 
 ```bash
 cmake --preset x64-linux-gcc-debug
-```
-
-Build:
-
-```bash
 cmake --build --preset x64-linux-gcc-debug
 ```
 
-> Replace the preset with the appropriate configuration for your platform and compiler.
+
+### Option 2: Local toolchain
+
+Requires CMake 3.30+, Ninja and a C++23 compiler. Set up the submodules and vcpkg once:
+
+```bash
+git submodule update --init --recursive
+./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+```
+
+Then build:
+
+```bash
+cmake --preset x64-linux-gcc-debug
+cmake --build --preset x64-linux-gcc-debug
+```
+
+> Replace the preset with the one for your platform and compiler. Run `cmake --list-presets` to see the available options.
+
+### Android
+
+```bash
+cmake --preset x64-linux-android-ndk-release
+cmake --build --preset x64-linux-android-ndk-release --target apk-release
+```
+
+The APK is written to `artifacts/android/app-release.apk`.
 
 ## License
 
