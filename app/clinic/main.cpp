@@ -17,14 +17,25 @@
 
 namespace
 {
+  auto databasePath() -> std::filesystem::path
+  {
+#if defined(__EMSCRIPTEN__)
+    return "/data/vetdatabase.db";
+#elif defined(__ANDROID__)
+    char* pref = ::SDL_GetPrefPath("vet", "clinic");
+    if (!pref)
+      return {};
+    std::string path = std::string{pref} + "vetdatabase.db";
+    ::SDL_free(pref);
+    return path;
+#else
+    return "vetdatabase.db";
+#endif
+  }
   SDL_Window* window{};
   SDL_Renderer* renderer{};
-#ifdef __EMSCRIPTEN__
-  Vet::Database database{"/data/vetdatabase.db"};
-#else
-  Vet::Database database{"vetdatabase.db"};
-#endif
-  Vet::UI::App ui{database};
+  Vet::Database* database{};
+  Vet::UI::App* ui{};
 
   bool quit_requested = false;
   Uint64 redraw_until = 0;
@@ -126,7 +137,10 @@ auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
   }
 
   const Uint64 t0 = ::SDL_GetPerformanceCounter();
-  database.initialize();
+
+  database = new Vet::Database{databasePath()}; 
+  database->initialize();
+  ui = new Vet::UI::App {*database};
 #ifndef NDEBUG
   ::SDL_Log("db init: %.1f ms",
             static_cast<double>(::SDL_GetPerformanceCounter() - t0) * 1000.0
@@ -134,6 +148,7 @@ auto SDL_AppInit(void**, int, char**) -> ::SDL_AppResult
 #else
   (void)t0;
 #endif
+
 
   requestRedraw();
   return ::SDL_APP_CONTINUE;
@@ -174,7 +189,7 @@ auto SDL_AppIterate(void*) -> ::SDL_AppResult
   ::ImGui::SetNextWindowPos({0, 0});
   ::ImGui::SetNextWindowSize(io.DisplaySize);
 
-  ui.render();
+  ui->render();
 
   ::ImGui::Render();
   ::SDL_SetRenderDrawColor(renderer, 14, 19, 22, 255);
