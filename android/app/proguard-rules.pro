@@ -79,3 +79,4 @@
     void hapticStop(int);
     void joystickSendPowerInfo(int);
 }
+-keep class org.libsdl.app.** { *; }

@@ -21,7 +21,9 @@ class SDLAudioManager {
     private static AudioManager mAudioDeviceCallbackManager;
 
     static void initialize() {
-        if (mAudioDeviceCallback == null && Build.VERSION.SDK_INT >= 24 /* Android 7.0 (N) */)
+        mAudioDeviceCallback = null;
+
+        if(Build.VERSION.SDK_INT >= 24 /* Android 7.0 (N) */)
         {
             mAudioDeviceCallback = new AudioDeviceCallback() {
                 @Override

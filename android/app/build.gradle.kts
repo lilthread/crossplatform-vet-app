@@ -54,6 +54,7 @@ android {
         ndk {
             // Only package the arm64-v8a ABI; add "x86_64" for emulator support
             abiFilters += "arm64-v8a"
+            //abiFilters += "x86_64"
         }
 
         externalNativeBuild {
@@ -90,8 +91,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Use the auto-generated debug keystore for now.
-            // Replace with a real release keystore before publishing to the Play Store.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("debug")
         }
     }
