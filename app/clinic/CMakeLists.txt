@@ -48,29 +48,17 @@ if(EMSCRIPTEN)
 
 # Android
 elseif(ANDROID)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        OUTPUT_NAME main
+    )
 
-    find_library(log-lib log)
-    find_library(android-lib android)
-    find_library(GLESv2-lib GLESv2)
-    find_library(EGL-lib EGL)
-    find_library(OpenSLES-lib OpenSLES)
+    find_library(log-lib log REQUIRED)
 
     target_link_libraries(${PROJECT_NAME}
         PRIVATE
             ${log-lib}
-            ${android-lib}
-            ${GLESv2-lib}
-            ${EGL-lib}
-            ${OpenSLES-lib}
-            atomic
+            c
     )
-
-    # Export NativeActivity entry point
-    target_link_options(${PROJECT_NAME}
-        PRIVATE
-            -u ANativeActivity_onCreate
-    )
-
 endif()
 
 # Desktop installation

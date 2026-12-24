@@ -7,6 +7,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 project(vet-app)
 
+if(ANDROID)
+    include(cmake/android/build-apk.cmake)
+endif()
+
 include(CTest)
 
 add_subdirectory(src)

@@ -53,31 +53,27 @@ RUN git clone --depth 1 https://github.com/emscripten-core/emsdk.git ${EMSDK} \
     && chown -R ${USERNAME}:${USERNAME} ${EMSDK}
 
 # Android SDK + NDK
+ARG NDK_VERSION=29.0.14206865
+
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ENV ANDROID_HOME=/opt/android/sdk
 ENV ANDROID_SDK_ROOT=/opt/android/sdk
-ENV ANDROID_NDK_HOME=/opt/android/ndk/android-ndk-${NDK_VERSION}
-ENV PATH=${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}
+ENV ANDROID_NDK_HOME=/opt/android/sdk/ndk/${NDK_VERSION}
+ENV PATH=${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_NDK_HOME}:${PATH}
 
-RUN mkdir -p ${ANDROID_HOME}/cmdline-tools /opt/android/ndk \
+RUN mkdir -p ${ANDROID_HOME}/cmdline-tools \
     && curl -fsSLo /tmp/commandlinetools.zip \
         https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip \
     && unzip -q /tmp/commandlinetools.zip -d /tmp/android-tools \
     && mv /tmp/android-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest \
-    && yes | sdkmanager --licenses \
-    && sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" \
-    && curl -fsSLo /tmp/ndk.zip \
-        https://dl.google.com/android/repository/android-ndk-${NDK_VERSION}-linux.zip \
-    && unzip -q /tmp/ndk.zip -d /opt/android/ndk \
-    && rm -rf /tmp/android-tools /tmp/commandlinetools.zip /tmp/ndk.zip /root/.android \
+    && yes | sdkmanager --sdk_root=${ANDROID_HOME} --licenses \
+    && sdkmanager --sdk_root=${ANDROID_HOME} \
+        "platforms;android-36" \
+        "build-tools;36.0.0" \
+        "platform-tools" \
+        "ndk;${NDK_VERSION}" \
+    && rm -rf /tmp/android-tools /tmp/commandlinetools.zip /root/.android \
     && chown -R ${USERNAME}:${USERNAME} /opt/android
-
-RUN curl -fsSLo /tmp/gradle.zip \
-        https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip \
-    && unzip -q /tmp/gradle.zip -d /opt \
-    && ln -s /opt/gradle-${GRADLE_VERSION}/bin/gradle /usr/local/bin/gradle \
-    && rm /tmp/gradle.zip
-
 
 RUN mkdir -p /home/${USERNAME}/.cache/vcpkg /home/${USERNAME}/.cache/emscripten /home/${USERNAME}/.android \
     && keytool -genkeypair -v \

@@ -46,3 +46,22 @@ build/
 compile_commands.json
 imgui.ini
 vetdatabase.db
+
+# Android generated artifacts
+/android/.gradle/
+/android/**/build/
+/android/.cxx/
+/android/.externalNativeBuild/
+/android/local.properties
+
+# Android emulator / generated packages
+/android/.kotlin/
+/android/captures/
+
+# Generated APKs
+/artifacts/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
