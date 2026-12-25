@@ -210,6 +210,10 @@ auto SDL_AppIterate(void*) -> ::SDL_AppResult
 
 auto SDL_AppQuit(void*, ::SDL_AppResult) -> void
 {
+  delete database;
+  delete ui;
+  database = nullptr;
+  ui = nullptr;
   ::ImGui_ImplSDLRenderer3_Shutdown();
   ::ImGui_ImplSDL3_Shutdown();
   ::ImGui::DestroyContext();
